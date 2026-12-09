@@ -26,7 +26,7 @@ or scan the image below.
   <img alt="Demo app - Expo EAS QR Code" src="https://qr.expo.dev/eas-update?slug=exp&projectId=56928831-fef8-4274-a8f7-d91d2c1c607a&groupId=2640642c-df69-440a-95ea-0ec95fd84bc5&host=u.expo.dev" height="240">
 </picture>
 
-## Tech stack (keywords for recruiters)
+## Tech stack
 
 | Area                   | Technologies                                                                                                                                                                          |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -36,7 +36,7 @@ or scan the image below.
 | **API & runtime**      | Fastify · tRPC · Zod · JWT · HTTP cookies · Swagger / OpenAPI                                                                                                                         |
 | **Data**               | PostgreSQL · Prisma · Argon2 (password hashing in `packages/api`)                                                                                                                     |
 
-## What this demonstrates (for recruiters)
+## What this demonstrates
 
 - **Next.js (App Router)** — landing, auth flows, protected dashboard, staff tooling (e.g.
   trainings, exercises).
@@ -56,7 +56,7 @@ rate limits, etc.).
 
 ---
 
-## Repository layout (short)
+## Repository layout
 
 | Path                  | Role                                        |
 | --------------------- | ------------------------------------------- |
