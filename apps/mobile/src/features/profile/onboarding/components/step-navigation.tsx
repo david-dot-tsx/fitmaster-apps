@@ -21,18 +21,23 @@ export const StepNavigation = ({
     <HStack className="mb-10 w-full justify-between px-4">
       <View>
         {!isFirstStep() && (
-          <Button onPress={() => previous()} variant="outline" className="border-transparent">
+          <Button
+            testID="onboarding-previous-button"
+            onPress={() => previous()}
+            variant="outline"
+            className="border-transparent"
+          >
             <ButtonText>Previous</ButtonText>
           </Button>
         )}
       </View>
       <View>
         {isLastStep() ? (
-          <Button onPress={handleSubmit} action="primary">
+          <Button testID="onboarding-submit-button" onPress={handleSubmit} action="primary">
             <ButtonText className="text-zinc-950">Submit</ButtonText>
           </Button>
         ) : (
-          <Button onPress={next} action="primary">
+          <Button testID="onboarding-next-button" onPress={next} action="primary">
             <ButtonText className="text-zinc-950">Next</ButtonText>
           </Button>
         )}

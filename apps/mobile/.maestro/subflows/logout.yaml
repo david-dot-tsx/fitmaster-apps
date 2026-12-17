@@ -1,0 +1,13 @@
+# Logs out from the main tabs: My Profile → settings → Logout.
+appId: com.daviddottsx.fitmaster
+---
+- tapOn:
+    id: "tab-my-profile"
+- tapOn:
+    id: "profile-settings-button"
+- tapOn:
+    id: "settings-logout-button"
+- extendedWaitUntil:
+    visible:
+      id: "login-form-submit-button"
+    timeout: 10000

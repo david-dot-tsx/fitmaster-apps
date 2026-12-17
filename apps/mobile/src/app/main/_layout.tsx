@@ -38,6 +38,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="leaderboard"
         options={{
+          tabBarButtonTestID: "tab-leaderboard",
           title: "Leaderboard",
           tabBarIcon: ({ color }) => <Icon as={TrophyIcon} size={"xl"} color={color} />,
         }}
@@ -45,6 +46,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="my-profile"
         options={{
+          tabBarButtonTestID: "tab-my-profile",
           title: "My Profile",
           tabBarIcon: ({ color }) => <Icon as={UserIcon} size={"xl"} color={color} />,
         }}
@@ -52,6 +54,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
+          tabBarButtonTestID: "tab-main",
           title: "Main",
           tabBarIcon: ({ color }) => <Icon as={HouseIcon} size={"xl"} color={color} />,
         }}
@@ -59,6 +62,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="training-list"
         options={{
+          tabBarButtonTestID: "tab-training-list",
           title: "Trainings",
           tabBarIcon: ({ color }) => <Icon as={DumbbellIcon} size={"xl"} color={color} />,
         }}
@@ -66,6 +70,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="chat"
         options={{
+          tabBarButtonTestID: "tab-chat",
           title: "Chat",
           tabBarIcon: ({ color }) => <Icon as={MessageCircleIcon} size={"xl"} color={color} />,
         }}

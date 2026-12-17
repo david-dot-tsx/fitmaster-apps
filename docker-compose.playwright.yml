@@ -7,8 +7,7 @@ services:
       POSTGRES_PASSWORD: pwpassword
       POSTGRES_DB: fitmaster_playwright
     ports:
-      - "5433:5432"
+      - "${PLAYWRIGHT_DB_PORT:-5433}:5432"
     # Ephemeral storage so the DB is always clean per run.
     tmpfs:
       - /var/lib/postgresql/data
-

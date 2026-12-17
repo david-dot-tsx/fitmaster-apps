@@ -22,7 +22,8 @@
     "test": "vitest run",
     "test:watch": "vitest --watch",
     "test:e2e-web": "turbo run test:e2e-web",
-    "test:e2e-mobile": "turbo run test:e2e-mobile"
+    "test:e2e-mobile": "turbo run test:e2e-mobile",
+    "test:integration": "pnpm --filter @repo/api test:integration"
   },
   "devDependencies": {
     "@commitlint/cli": "20.3.1",

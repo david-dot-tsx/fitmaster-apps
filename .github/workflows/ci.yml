@@ -50,6 +50,53 @@ jobs:
       - name: Unit tests (Vitest)
         run: pnpm test
 
+  integration:
+    name: API integration tests (PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: testuser
+          POSTGRES_PASSWORD: testpassword
+          POSTGRES_DB: fitmaster_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U testuser -d fitmaster_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # When set, the test setup skips docker compose and uses this database directly.
+      TEST_DATABASE_URL: postgresql://testuser:testpassword@localhost:5432/fitmaster_test?schema=public
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Integration tests
+        run: pnpm test:integration
+
   build:
     name: Monorepo Build
     runs-on: ubuntu-latest
@@ -86,3 +133,46 @@ jobs:
           COOKIE_REFRESH_TOKEN_MAX_AGE_IN_SECONDS: ${{ secrets.COOKIE_REFRESH_TOKEN_MAX_AGE_IN_SECONDS }}
           COOKIE_TOKEN_MAX_AGE_IN_SECONDS: ${{ secrets.COOKIE_TOKEN_MAX_AGE_IN_SECONDS }}
           API_PROXY_TARGET_URL: ${{ secrets.API_PROXY_TARGET_URL }}
+
+  e2e-web:
+    name: Web E2E (Playwright, Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browser
+        run: pnpm --filter web exec playwright install --with-deps chromium
+
+      # global-setup starts PostgreSQL via docker-compose.playwright.yml, migrates and seeds it;
+      # webServer in playwright.config.ts starts the backend and Next.js.
+      - name: Run Playwright
+        run: pnpm --filter web exec playwright test --project=chromium
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+          retention-days: 14

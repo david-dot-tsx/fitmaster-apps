@@ -1,0 +1,51 @@
+# Customer completes a full training day and checks the leaderboard.
+# Requires the backend to run against a database seeded with `pnpm --filter @repo/db db:seed:e2e`
+# (customer@e2e.dev / Password123!, already onboarded; "E2E Published Training" with 3 exercises).
+appId: com.daviddottsx.fitmaster
+---
+- launchApp:
+    clearState: true
+
+# Bootstrap → Login
+- tapOn:
+    id: "launch-button"
+- assertVisible:
+    id: "login-form-submit-button"
+- tapOn:
+    id: "login-form-email-input"
+- inputText: "customer@e2e.dev"
+- tapOn:
+    id: "login-form-password-input"
+- inputText: "Password123!"
+- hideKeyboard
+- tapOn:
+    id: "login-form-submit-button"
+
+# Training list → training details → join
+- tapOn: "Trainings"
+- assertVisible: "E2E Published Training"
+- tapOn: "E2E Published Training"
+- tapOn:
+    text: "Join training|Start training"
+
+# Day 1: go through every exercise (warm-up 1 + main workout 2)
+- tapOn: "Start exercise"
+- repeat:
+    times: 3
+    commands:
+      - extendedWaitUntil:
+          visible: "Start exercise"
+          timeout: 10000
+      - tapOn: "Start exercise"
+      - extendedWaitUntil:
+          visible: "Complete exercise"
+          timeout: 10000
+      - tapOn: "Complete exercise"
+
+# Finished screen → back to main → leaderboard
+- extendedWaitUntil:
+    visible: "Get back to main screen"
+    timeout: 10000
+- tapOn: "Get back to main screen"
+- tapOn: "Leaderboard"
+- assertVisible: "e2e-athlete"

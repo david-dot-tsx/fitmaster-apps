@@ -42,6 +42,10 @@
       "inputs": ["prisma/schema.prisma", "prisma/migrations/**"],
       "env": ["DATABASE_URL"]
     },
+    "test:integration": {
+      "cache": false,
+      "env": ["TEST_DATABASE_URL", "KEEP_TEST_DB", "CI"]
+    },
     "test:e2e-web": { "dependsOn": ["^test:e2e-web"], "cache": false },
     "test:e2e-mobile": { "dependsOn": ["^test:e2e-mobile"], "cache": false }
   }

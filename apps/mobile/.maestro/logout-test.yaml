@@ -1,0 +1,41 @@
+appId: com.daviddottsx.fitmaster
+---
+# Seeded customer (packages/db/prisma/e2e-seed.ts): log in → log out → the session is gone.
+- runFlow: subflows/ensure-logged-out.yaml
+
+#BootstrapApp Screen
+- tapOn:
+    id: "launch-button"
+
+#Login Screen - Log in
+- tapOn:
+    id: "login-form-email-input"
+- inputText: "customer@e2e.dev"
+- tapOn:
+    id: "login-form-password-input"
+- inputText: "Password123!"
+- hideKeyboard
+- tapOn:
+    id: "login-form-submit-button"
+- extendedWaitUntil:
+    visible:
+      id: "tab-my-profile"
+    timeout: 15000
+
+#Logout from the settings sheet
+- runFlow: subflows/logout.yaml
+
+#Back does not return to the signed-in tabs
+- back
+- assertNotVisible:
+    id: "tab-my-profile"
+
+#After a restart the app does not restore the session
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: "launch-button"
+    timeout: 15000
+- assertNotVisible:
+    id: "tab-my-profile"
