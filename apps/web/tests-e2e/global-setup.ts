@@ -26,5 +26,9 @@ export default async function globalSetup() {
   run(`pnpm --filter @repo/db exec prisma migrate deploy`, {
     DATABASE_URL,
   });
-}
 
+  // Deterministic users and trainings used by the specs (see fixtures.ts).
+  run(`pnpm --filter @repo/db db:seed:e2e`, {
+    DATABASE_URL,
+  });
+}
