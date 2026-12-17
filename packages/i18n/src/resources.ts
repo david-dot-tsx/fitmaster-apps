@@ -2,6 +2,7 @@ interface Resources {
   "api-errors": {
     "INVALID_CREDENTIALS": "Invalid credentials",
     "PUBLISHED_TRAINING_WITHOUT_DAYS": "Training cannot be published without days",
+    "TOO_MANY_REQUESTS": "Too many attempts. Please try again later.",
     "USER_ALREADY_EXISTS": "User already exists"
   },
   "common": {

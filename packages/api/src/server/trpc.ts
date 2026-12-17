@@ -4,6 +4,8 @@ import superjson from "superjson";
 
 import { type Role as RoleType, Role } from "@repo/validators";
 
+import { API_PROCEDURE_ERRORS } from "../consts/api-procedure-errors";
+import { rateLimiter, type RateLimitRule } from "./rate-limit";
 import type { TRPCContext } from "./types";
 
 /**
@@ -71,6 +73,28 @@ const hasRole = (roles: RoleType[]) =>
     }
 
     return next({ ctx });
+  });
+
+/**
+ * Rate limit middleware. Use it after `.input()` so `getKey` receives the validated input.
+ * Every call counts, including each call of a batched HTTP request.
+ */
+export const rateLimit = <TInput>(
+  name: string,
+  rule: RateLimitRule,
+  getKey: (opts: { ctx: TRPCContext; input: TInput }) => string,
+) =>
+  t.middleware(({ ctx, input, next }) => {
+    const result = rateLimiter.hit(`${name}:${getKey({ ctx, input: input as TInput })}`, rule);
+
+    if (!result.allowed) {
+      throw new TRPCError({
+        code: "TOO_MANY_REQUESTS",
+        message: API_PROCEDURE_ERRORS.TOO_MANY_REQUESTS,
+      });
+    }
+
+    return next();
   });
 
 /**

@@ -1,5 +1,6 @@
 {
   "INVALID_CREDENTIALS": "Nieprawidłowe dane logowania",
   "PUBLISHED_TRAINING_WITHOUT_DAYS": "Trening nie może być opublikowany bez dni",
+  "TOO_MANY_REQUESTS": "Zbyt wiele prób. Spróbuj ponownie później.",
   "USER_ALREADY_EXISTS": "Użytkownik już istnieje"
 }

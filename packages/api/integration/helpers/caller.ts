@@ -11,6 +11,7 @@ export const REFRESH_TOKEN_TTL_SECONDS = 60 * 60;
 type CreateTestCallerOptions = {
   sessionUser?: SessionUser | null;
   userAgent?: string;
+  ip?: string;
 };
 
 type SpiedUtils = { [K in keyof TRPCContext["utils"]]: Mock<TRPCContext["utils"][K]> };
@@ -22,6 +23,7 @@ type SpiedUtils = { [K in keyof TRPCContext["utils"]]: Mock<TRPCContext["utils"]
 export const createTestCaller = ({
   sessionUser = null,
   userAgent = TEST_USER_AGENT,
+  ip = "127.0.0.1",
 }: CreateTestCallerOptions = {}) => {
   const utils: SpiedUtils = {
     signToken: vi.fn(async (payload: SessionUser) => `signed-token:${payload.id}`),
@@ -36,7 +38,7 @@ export const createTestCaller = ({
     sessionDeviceType: undefined,
     client: {
       userAgent,
-      ip: "127.0.0.1",
+      ip,
       deviceInfo: { name: "test-device", os: "test-os" },
     },
     utils,

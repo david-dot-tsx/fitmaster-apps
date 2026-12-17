@@ -12,13 +12,21 @@ import {
 } from "@repo/validators";
 
 import { generateRefreshToken, hashRefreshToken } from "../../server/utils/refresh-token";
-import { router, publicProcedure } from "../../server/trpc";
+import { router, publicProcedure, rateLimit } from "../../server/trpc";
+import { RATE_LIMITS } from "../../server/rate-limit";
 import { API_PROCEDURE_ERRORS } from "../../consts/api-procedure-errors";
 
 export const auth = router({
   login: publicProcedure
     .meta({ openapi: { method: "POST", path: "/auth.login", tags: ["Auth"] } })
     .input(authLoginInputSchema)
+    .use(
+      rateLimit<{ email: string }>(
+        "auth.login",
+        RATE_LIMITS.login,
+        ({ ctx, input }) => `${ctx.client.ip}:${input.email.toLowerCase()}`,
+      ),
+    )
     .output(authLoginOutputSchema)
     .mutation(async ({ input, ctx }) => {
       const foundUser = await ctx.prisma.user.findUnique({
@@ -88,6 +96,7 @@ export const auth = router({
   refreshToken: publicProcedure
     .meta({ openapi: { method: "POST", path: "/auth.refreshToken", tags: ["Auth"] } })
     .input(authRefreshTokenInputSchema)
+    .use(rateLimit("auth.refreshToken", RATE_LIMITS.refreshToken, ({ ctx }) => ctx.client.ip))
     .output(authRefreshTokenOutputSchema)
     .mutation(async ({ input, ctx }) => {
       const hashedInputToken = hashRefreshToken(input.refreshToken);
