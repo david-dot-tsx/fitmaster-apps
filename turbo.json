@@ -69,6 +69,10 @@
       "cache": false,
       "inputs": ["prisma/schema.prisma", "prisma/migrations/**"],
       "env": ["DATABASE_URL"]
+    },
+    "test:integration": {
+      "cache": false,
+      "env": ["TEST_DATABASE_URL", "KEEP_TEST_DB", "CI"]
     }
   }
 }

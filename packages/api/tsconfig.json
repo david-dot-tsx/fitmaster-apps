@@ -13,6 +13,6 @@
     "isolatedModules": true,
     "noEmit": true
   },
-  "include": ["src"],
+  "include": ["src", "integration", "vitest.config.ts", "vitest.integration.config.ts"],
   "exclude": ["node_modules", "dist"]
 }

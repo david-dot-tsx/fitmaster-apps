@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "lint": "eslint .",
-    "type-check": "tsc --noEmit"
+    "check-types": "tsc --noEmit",
+    "test:integration": "vitest run -c vitest.integration.config.ts"
   },
   "dependencies": {
     "@repo/db": "workspace:*",
@@ -34,7 +35,8 @@
     "@types/react": "19.1.0",
     "@types/react-dom": "19.1.0",
     "eslint": "9.18.0",
-    "typescript": "5.7.3"
+    "typescript": "5.7.3",
+    "vitest": "^4.1.5"
   },
   "exports": {
     "./server": {
