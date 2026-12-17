@@ -266,24 +266,54 @@ describe("myTrainings and stats", () => {
 });
 
 /**
- * KNOWN SECURITY ISSUE (AUDIT-TODO, IDOR): these procedures do not check that the exercise /
- * session belongs to the caller. Each test documents the expected behaviour and is marked
- * `.fails` until the ownership check is added — then remove `.fails`.
+ * Ownership (IDOR): a customer must not read or change another customer's training progress
+ * by guessing / reusing ids. The victim's data must stay untouched.
  */
 describe("ownership (IDOR)", () => {
-  it.fails("startExercise rejects another customer's exercise", async () => {
+  it("startExercise rejects another customer's exercise and leaves it untouched", async () => {
     const { day } = await setupStartedDay();
     const intruder = await createCustomer();
+    const victimExerciseId = day.workoutExerciseSessions[0]!.id;
 
     await expect(
       callerFor(intruder.user).training.session.startExercise({
-        workoutExerciseSessionId: day.workoutExerciseSessions[0]!.id,
+        workoutExerciseSessionId: victimExerciseId,
       }),
-    ).rejects.toBeDefined();
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+
+    const exercise = await prisma.workoutExerciseSession.findUniqueOrThrow({
+      where: { id: victimExerciseId },
+    });
+    expect(exercise).toMatchObject({
+      status: WorkoutExerciseSessionStatus.NOT_STARTED,
+      startedAt: null,
+    });
   });
 
-  it.fails("completeExercise rejects another customer's exercise", async () => {
+  it("completeExercise rejects another customer's exercise and leaves it untouched", async () => {
     const { day } = await setupStartedDay();
+    const intruder = await createCustomer();
+    const victimExerciseId = day.workoutExerciseSessions[0]!.id;
+
+    await expect(
+      callerFor(intruder.user).training.session.completeExercise({
+        workoutExerciseSessionId: victimExerciseId,
+        timeSpentMiliseconds: 1,
+      }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+    const exercise = await prisma.workoutExerciseSession.findUniqueOrThrow({
+      where: { id: victimExerciseId },
+    });
+    expect(exercise).toMatchObject({
+      status: WorkoutExerciseSessionStatus.NOT_STARTED,
+      completedAt: null,
+      timeSpent: null,
+    });
+  });
+
+  it("completeExercise cannot finish another customer's day or training", async () => {
+    const { day, trainingSessionId } = await setupStartedDay([{ MAIN_WORKOUT: 1 }]);
     const intruder = await createCustomer();
 
     await expect(
@@ -291,15 +321,41 @@ describe("ownership (IDOR)", () => {
         workoutExerciseSessionId: day.workoutExerciseSessions[0]!.id,
         timeSpentMiliseconds: 1,
       }),
-    ).rejects.toBeDefined();
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+    const daySession = await prisma.trainingDaySession.findUniqueOrThrow({ where: { id: day.id } });
+    expect(daySession.status).toBe(TrainingDaySessionStatus.IN_PROGRESS);
+    const session = await prisma.trainingSession.findUniqueOrThrow({
+      where: { id: trainingSessionId },
+    });
+    expect(session.status).toBe(TrainingSessionStatus.IN_PROGRESS);
   });
 
-  it.fails("getCurrentExercise does not reveal another customer's progress", async () => {
+  it("getCurrentExercise does not reveal another customer's progress", async () => {
     const { trainingSessionId } = await setupStartedDay();
     const intruder = await createCustomer();
 
     await expect(
       callerFor(intruder.user).training.session.getCurrentExercise({ trainingSessionId }),
-    ).rejects.toBeDefined();
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  it("the owner can still work on their exercises", async () => {
+    const { caller, trainingSessionId } = await setupStartedDay();
+    // Another customer's progress must not interfere with the owner's.
+    await setupStartedDay();
+
+    const current = await caller.training.session.getCurrentExercise({ trainingSessionId });
+    const id = current.currentExercise!.id;
+
+    await expect(
+      caller.training.session.startExercise({ workoutExerciseSessionId: id }),
+    ).resolves.toMatchObject({ status: WorkoutExerciseSessionStatus.IN_PROGRESS });
+    await expect(
+      caller.training.session.completeExercise({
+        workoutExerciseSessionId: id,
+        timeSpentMiliseconds: 1,
+      }),
+    ).resolves.toMatchObject({ status: WorkoutExerciseSessionStatus.COMPLETED });
   });
 });
