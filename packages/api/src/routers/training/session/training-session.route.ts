@@ -24,6 +24,14 @@ import { router, customerProcedure } from "../../../server/trpc";
 import { API_PROCEDURE_ERRORS } from "../../../consts/api-procedure-errors";
 import { getBaseTrainingSessionStats } from "./training-session-base-stats";
 
+/**
+ * Prisma filter that limits a WorkoutExerciseSession to the ones owned by the given customer
+ * (exercise → day session → training session → customer profile).
+ */
+const ownedExerciseSessionWhere = (customerProfileId: string) => ({
+  trainingDaySession: { trainingSession: { customerProfileId } },
+});
+
 export const trainingSession = router({
   new: customerProcedure
     .meta({
@@ -313,9 +321,16 @@ export const trainingSession = router({
     .input(trainingSessionGetCurrentExerciseInputSchema)
     .output(trainingSessionGetCurrentExerciseOutputSchema)
     .query(async ({ input, ctx }) => {
+      const customerProfile = await ctx.prisma.customerProfile.findFirst({
+        where: { profile: { userId: ctx.sessionUser.id } },
+      });
+      if (!customerProfile) {
+        throw new TRPCError({ code: "NOT_FOUND", message: API_PROCEDURE_ERRORS.NOT_FOUND });
+      }
+
       const trainingDaySession = await ctx.prisma.trainingDaySession.findFirst({
         where: {
-          trainingSession: { id: input.trainingSessionId },
+          trainingSession: { id: input.trainingSessionId, customerProfileId: customerProfile.id },
           status: {
             in: [TrainingDaySessionStatus.IN_PROGRESS, TrainingDaySessionStatus.NOT_STARTED],
           },
@@ -388,12 +403,14 @@ export const trainingSession = router({
         throw new TRPCError({ code: "FORBIDDEN", message: API_PROCEDURE_ERRORS.NOT_FOUND });
       }
 
+      // 2. Only the caller's own, not yet completed exercise
       const progressExercise = await ctx.prisma.workoutExerciseSession.findFirst({
         where: {
           id: input.workoutExerciseSessionId,
           status: {
             not: WorkoutExerciseSessionStatus.COMPLETED,
           },
+          ...ownedExerciseSessionWhere(customerProfile.id),
         },
       });
       if (!progressExercise) {
@@ -417,12 +434,21 @@ export const trainingSession = router({
     .input(trainingSessionCompleteExerciseInputSchema)
     .output(trainingSessionCompleteExerciseOutputSchema)
     .mutation(async ({ input, ctx }) => {
+      const customerProfile = await ctx.prisma.customerProfile.findFirst({
+        where: { profile: { userId: ctx.sessionUser.id } },
+      });
+      if (!customerProfile) {
+        throw new TRPCError({ code: "FORBIDDEN", message: API_PROCEDURE_ERRORS.FORBIDDEN });
+      }
+
+      // Only the caller's own, not yet completed exercise
       const progressExercise = await ctx.prisma.workoutExerciseSession.findFirst({
         where: {
           id: input.workoutExerciseSessionId,
           status: {
             not: WorkoutExerciseSessionStatus.COMPLETED,
           },
+          ...ownedExerciseSessionWhere(customerProfile.id),
         },
       });
 
