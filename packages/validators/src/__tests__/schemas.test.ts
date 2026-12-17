@@ -44,11 +44,30 @@ describe("credentials / registration", () => {
     expect(result.error?.issues[0]?.path).toEqual(["passwordConfirmation"]);
   });
 
-  it("registration input never accepts the ADMIN role", () => {
-    expect(
-      userCreateInputSchema.safeParse({ email: "a@b.dev", password: PASSWORD, role: Role.ADMIN })
-        .success,
-    ).toBe(false);
+  it.each([Role.ADMIN, Role.TRAINER, Role.CUSTOMER])(
+    "registration input strips a requested %s role",
+    (role) => {
+      const result = userCreateInputSchema.safeParse({
+        email: "a@b.dev",
+        password: PASSWORD,
+        role,
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.data).toEqual({ email: "a@b.dev", password: PASSWORD });
+    },
+  );
+
+  it("registration form has no role field", () => {
+    const result = userCreateInputFormSchema.safeParse({
+      email: "a@b.dev",
+      password: PASSWORD,
+      passwordConfirmation: PASSWORD,
+      role: Role.TRAINER,
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.data).not.toHaveProperty("role");
   });
 });
 

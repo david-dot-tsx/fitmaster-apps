@@ -6,7 +6,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
-import { Role, userCreateInputFormSchema } from "@repo/validators";
+import { userCreateInputFormSchema } from "@repo/validators";
 import { I18N_NAMESPACES } from "@repo/i18n/web";
 import { API_PROCEDURE_ERRORS } from "@repo/api/client";
 
@@ -16,7 +16,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageWrapper } from "@/components/layout/page-wrapper";
 import { Button } from "@/components/ui/button";
 import { FormInput } from "@/components/form/form-input";
-import { FormRadioGroupRole } from "@/components/form/form-radio-group-role";
 import { useHandleApiErrorMessage } from "@/hooks/use-handle-api-error-message";
 
 export default function RegisterPage() {
@@ -30,7 +29,6 @@ export default function RegisterPage() {
       email: "",
       password: "",
       passwordConfirmation: "",
-      role: Role.CUSTOMER,
     },
   });
   const registerMutation = useMutation(
@@ -80,7 +78,6 @@ export default function RegisterPage() {
                 onSubmit={methods.handleSubmit((data) => registerMutation.mutate(data))}
               >
                 <div className="space-y-4">
-                  <FormRadioGroupRole name="role" label="Role" />
                   <FormInput
                     name="email"
                     label={t("email")}

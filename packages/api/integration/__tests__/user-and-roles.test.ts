@@ -35,28 +35,36 @@ describe("user.create (public registration)", () => {
     });
   });
 
-  it("does not allow self-registration as ADMIN", async () => {
-    await expect(
-      anonymous().user.create({
-        email: "admin@test.dev",
+  it.each([Role.TRAINER, Role.ADMIN])(
+    "ignores a requested %s role and registers a CUSTOMER",
+    async (role) => {
+      const email = `${role.toLowerCase()}@test.dev`;
+
+      const created = await anonymous().user.create({
+        email,
         password: DEFAULT_PASSWORD,
-        role: "ADMIN" as never,
-      }),
-    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
-  });
+        // Not part of the input type: simulates a hand-crafted request.
+        ...({ role } as object),
+      });
 
-  /**
-   * KNOWN SECURITY ISSUE (AUDIT-TODO): anyone can register as TRAINER and get staff access.
-   * Remove `.fails` once public registration is limited to CUSTOMER.
-   */
-  it.fails("does not allow self-registration as TRAINER", async () => {
-    const result = anonymous().user.create({
-      email: "trainer@test.dev",
+      expect(created.role).toBe(Role.CUSTOMER);
+      const stored = await prisma.user.findUniqueOrThrow({ where: { email } });
+      expect(stored.role).toBe(Role.CUSTOMER);
+    },
+  );
+
+  it("a self-registered user has no access to staff procedures", async () => {
+    const email = "wannabe-trainer@test.dev";
+    await anonymous().user.create({
+      email,
       password: DEFAULT_PASSWORD,
-      role: Role.TRAINER,
+      ...({ role: Role.TRAINER } as object),
     });
+    const user = await prisma.user.findUniqueOrThrow({ where: { email } });
 
-    await expect(result).rejects.toBeDefined();
+    await expect(callerFor(user).training.listStaff({})).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
   });
 });
 

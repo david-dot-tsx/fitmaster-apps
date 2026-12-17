@@ -4,7 +4,6 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { API_PROCEDURE_ERRORS } from "@repo/api/client";
-import { Role } from "@repo/validators";
 
 import RegisterPage from "@/app/[locale]/auth/register/page";
 
@@ -87,12 +86,17 @@ describe("RegisterPage", () => {
     page.submit();
 
     await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/auth/login"));
-    expect(mocks.createUser.mock.calls[0]![0]).toMatchObject({
-      email: VALID.email,
-      password: VALID.password,
-      role: Role.CUSTOMER,
-    });
+    const payload = mocks.createUser.mock.calls[0]![0];
+    expect(payload).toMatchObject({ email: VALID.email, password: VALID.password });
+    expect(payload).not.toHaveProperty("role");
     expect(mocks.toastSuccess).toHaveBeenCalled();
+  });
+
+  it("does not offer a role choice", () => {
+    renderPage();
+
+    expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
+    expect(screen.queryByText(/trainer/i)).not.toBeInTheDocument();
   });
 
   it("marks the email field when the user already exists", async () => {

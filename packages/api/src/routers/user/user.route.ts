@@ -9,6 +9,7 @@ import {
   userCreateInputSchema,
   userCreateOutputSchema,
 } from "@repo/validators";
+import { Role } from "@repo/db/types";
 
 import { protectedProcedure, publicProcedure, router, staffProcedure } from "../../server/trpc";
 import { API_PROCEDURE_ERRORS } from "../../consts/api-procedure-errors";
@@ -107,7 +108,8 @@ export const user = router({
         data: {
           email: input.email,
           passwordHash: await argon2.hash(input.password),
-          role: input.role,
+          // Public registration never grants a staff role.
+          role: Role.CUSTOMER,
         },
         select: {
           id: true,
