@@ -136,7 +136,9 @@ jobs:
 
   e2e-web:
     name: Web E2E (Playwright, Chromium)
-    runs-on: ubuntu-latest
+    # Playwright 1.59.x has no Chromium builds for ubuntu26.04 (current ubuntu-latest).
+    # Pin until @playwright/test is bumped to >=1.61.0.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: read
