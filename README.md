@@ -15,7 +15,7 @@ and own a feature end to end?_ **Yes — and I would like to show you how in a c
 | **Web (staff training area)** | [https://fitmaster-apps-web.vercel.app/](https://fitmaster-apps-web.vercel.app/)                                                                                                            |
 | **Mobile (Expo , Android)**   | `exp://u.expo.dev/56928831-fef8-4274-a8f7-d91d2c1c607a/group/2640642c-df69-440a-95ea-0ec95fd84bc5`                                                                                          |
 | **Mobile QR (Expo hosted)**   | [qr.expo.dev — open in browser / scan](https://qr.expo.dev/eas-update?slug=exp&projectId=56928831-fef8-4274-a8f7-d91d2c1c607a&groupId=c2c2f053-0836-4923-9c51-8f85184fc0c8&host=u.expo.dev) |
-| **Demo video (YouTube)**      | [YouTube demo](https://www.youtube.com/watch?v=VIDEO_ID)                                                                                                                                    |
+| **Demo video (YouTube)**      | [YouTube demo](https://youtu.be/8EAvQ_Wul10)                                                                                                                                                |
 
 Open the web app in a browser (you may need to sign in depending on how the deployment is
 configured). For mobile, use the **Expo hosted QR** link, paste the `exp://` URL into **Expo Go**,
@@ -27,7 +27,7 @@ or scan the image below.
   <img alt="Demo app - Expo EAS QR Code" src="https://qr.expo.dev/eas-update?slug=exp&projectId=56928831-fef8-4274-a8f7-d91d2c1c607a&groupId=2640642c-df69-440a-95ea-0ec95fd84bc5&host=u.expo.dev" height="240">
 </picture>
 
-## Tech stack (keywords for recruiters)
+## Tech stack
 
 | Area                   | Technologies                                                                                                                                                                          |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -37,7 +37,7 @@ or scan the image below.
 | **API & runtime**      | Fastify · tRPC · Zod · JWT · HTTP cookies · Swagger / OpenAPI                                                                                                                         |
 | **Data**               | PostgreSQL · Prisma · Argon2 (password hashing in `packages/api`)                                                                                                                     |
 
-## What this demonstrates (for recruiters)
+## What this demonstrates
 
 - **Next.js (App Router)** — landing, auth flows, protected dashboard, staff tooling (e.g.
   trainings, exercises).
@@ -57,7 +57,7 @@ rate limits, etc.).
 
 ---
 
-## Repository layout (short)
+## Repository layout
 
 | Path                  | Role                                        |
 | --------------------- | ------------------------------------------- |
@@ -72,6 +72,10 @@ rate limits, etc.).
 ---
 
 ## Repository graph
+
+<picture>
+  <img alt="Project schema" src="/docs/assets/system-schema.png">
+</picture>
 
 ```mermaid
 graph TD
@@ -155,7 +159,6 @@ what your team builds, **I would be glad to hear from you**.
 
 - **Email:** [daviddottsx@gmail.com](mailto:daviddottsx@gmail.com)
 - **LinkedIn:** [linkedin.com/in/david-dot-tsx](https://www.linkedin.com/in/david-dot-tsx)
-- **GitHub:** profile links and other channels as listed on this repository’s owner page
 
 ---
 
