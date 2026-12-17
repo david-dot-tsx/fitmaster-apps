@@ -8,10 +8,10 @@ import * as Device from "expo-device";
 
 import { type AppRouter } from "@repo/api/client";
 import { API_HEADERS_KEYS, API_HEADER_X_CLIENT_TYPES_VALUES } from "@repo/api/headers";
-import { authRefreshTokenOutputSchema } from "@repo/validators";
 
 import { env } from "@/env";
 import { makeQueryClient } from "@/lib/trpc/query-client";
+import { createAuthRefreshFetch } from "@/lib/trpc/auth-refresh-fetch";
 import { useAuthStoreActions, useAuthStoreState } from "@/providers/auth/auth.store";
 
 export const trpc: CreateTRPCReact<AppRouter, unknown> = createTRPCReact<AppRouter>();
@@ -43,54 +43,12 @@ export function TRPCReactProvider(
           httpBatchLink({
             transformer: superjson,
             url: env.EXPO_PUBLIC_API_URL + env.EXPO_PUBLIC_API_TRPC_PATH,
-            async fetch(url, options) {
-              const response = await fetch(url, {
-                ...options,
-                credentials: "omit", // TODO: Change to "include" when the backend is ready
-              });
-              if (response.status === 401 && refreshToken) {
-                const refreshTokensResponse = await fetch(
-                  `${env.EXPO_PUBLIC_API_URL}${env.EXPO_PUBLIC_API_TRPC_PATH}/auth.refreshToken`,
-                  {
-                    method: "POST",
-                    headers: {
-                      "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({ json: { refreshToken: refreshToken } }),
-                  },
-                );
-                const data = (await refreshTokensResponse.json()) as {
-                  result?: { data?: { json?: unknown } };
-                };
-                const refreshTokensResultData = data.result?.data?.json;
-
-                if (!refreshTokensResultData) {
-                  await setUnauthenticated();
-
-                  return response;
-                }
-
-                const { success: parseTokensSuccess, data: parseTokensData } =
-                  authRefreshTokenOutputSchema.safeParse(refreshTokensResultData);
-
-                if (parseTokensSuccess) {
-                  await setAuthenticated(parseTokensData.token, parseTokensData.refreshToken);
-                  const refetchedResponse = await fetch(url, {
-                    ...options,
-                    headers: {
-                      ...options?.headers,
-                      Authorization: `Bearer ${parseTokensData.token}`,
-                    },
-                  });
-
-                  return refetchedResponse;
-                } else {
-                  await setUnauthenticated();
-                }
-              }
-
-              return response;
-            },
+            fetch: createAuthRefreshFetch({
+              refreshUrl: `${env.EXPO_PUBLIC_API_URL}${env.EXPO_PUBLIC_API_TRPC_PATH}/auth.refreshToken`,
+              getRefreshToken: () => refreshToken,
+              onRefreshed: ({ token, refreshToken }) => setAuthenticated(token, refreshToken),
+              onRefreshFailed: setUnauthenticated,
+            }),
             headers() {
               return {
                 Authorization: token ? `Bearer ${token}` : undefined,

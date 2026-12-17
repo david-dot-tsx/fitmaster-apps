@@ -1,0 +1,20 @@
+# Other flows may leave a session behind (e.g. customer-training-session-test.yaml ends logged
+# in). Start every flow from the bootstrap "launch" screen.
+appId: com.daviddottsx.fitmaster
+---
+- launchApp:
+    clearState: false
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible:
+        id: "tab-my-profile"
+    file: logout.yaml
+- runFlow:
+    when:
+      visible:
+        id: "login-form-submit-button"
+    commands:
+      - launchApp:
+          clearState: false

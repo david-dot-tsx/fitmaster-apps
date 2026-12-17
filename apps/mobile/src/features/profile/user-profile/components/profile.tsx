@@ -66,6 +66,7 @@ export const Profile = ({
                 variant="outline"
                 size="md"
                 className="ml-auto aspect-square rounded-xl px-0"
+                testID="profile-settings-button"
                 onPress={() => setIsSettingsOpen(true)}
               >
                 <ButtonIcon as={SettingsIcon} size={"xl"} className="text-amber-400/60" />

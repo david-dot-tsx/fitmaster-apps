@@ -1,0 +1,109 @@
+appId: com.daviddottsx.fitmaster
+---
+# New customer: register → login → onboarding (all steps) → profile → logout.
+# Every run uses a fresh email and nickname, so it does not need a re-seeded database.
+- evalScript: ${output.suffix = String(Date.now()).slice(-8)}
+- evalScript: ${output.email = 'onboarding-' + output.suffix + '@test.dev'}
+- evalScript: ${output.nickname = 'onb' + output.suffix}
+
+- runFlow: subflows/ensure-logged-out.yaml
+
+#BootstrapApp Screen
+- tapOn:
+    id: "launch-button"
+
+#Login Screen - pass to Register Screen
+- tapOn:
+    id: "login-form-register-link"
+
+#Register Screen - Register
+- tapOn:
+    id: "register-form-email-input"
+- inputText: ${output.email}
+- tapOn:
+    id: "register-form-password-input"
+- inputText: "Password123!"
+- tapOn:
+    id: "register-form-password-confirmation-input"
+- inputText: "Password123!"
+- hideKeyboard
+- tapOn:
+    id: "register-form-submit-button"
+
+#Login Screen - Log in as the new user
+- extendedWaitUntil:
+    visible:
+      id: "login-form-submit-button"
+    timeout: 10000
+- tapOn:
+    id: "login-form-email-input"
+- inputText: ${output.email}
+- tapOn:
+    id: "login-form-password-input"
+- inputText: "Password123!"
+- hideKeyboard
+- tapOn:
+    id: "login-form-submit-button"
+
+#BootstrapApp Screen - a user without a profile is sent to onboarding
+- extendedWaitUntil:
+    visible:
+      id: "onboarding-button"
+    timeout: 15000
+- tapOn:
+    id: "onboarding-button"
+
+#Onboarding 1/6 - Introduction: Next is blocked until nickname and gender are set
+- tapOn:
+    id: "onboarding-next-button"
+- assertVisible:
+    id: "onboarding-nickname-input"
+- tapOn:
+    id: "onboarding-first-name-input"
+- inputText: "Maestro"
+- tapOn:
+    id: "onboarding-nickname-input"
+- inputText: ${output.nickname}
+- hideKeyboard
+- tapOn:
+    id: "onboarding-gender-OTHER"
+- tapOn:
+    id: "onboarding-next-button"
+
+#Onboarding 2/6 - Profile image: go back once to check Previous keeps the data
+- tapOn:
+    id: "onboarding-previous-button"
+- assertVisible:
+    text: ${output.nickname}
+- tapOn:
+    id: "onboarding-next-button"
+
+#Onboarding 2/6 → 6/6 - optional steps keep their defaults (bio, goals, birth date, body)
+- tapOn:
+    id: "onboarding-next-button"
+- tapOn:
+    id: "onboarding-next-button"
+- tapOn:
+    id: "onboarding-next-button"
+- tapOn:
+    id: "onboarding-next-button"
+
+#Onboarding 6/6 - Submit
+- tapOn:
+    id: "onboarding-submit-button"
+
+#Onboarding completed
+- extendedWaitUntil:
+    visible:
+      id: "onboarding-completed-button"
+    timeout: 15000
+- tapOn:
+    id: "onboarding-completed-button"
+
+#Main - the new profile is visible under My Profile
+- tapOn:
+    id: "tab-my-profile"
+- assertVisible:
+    text: ".*${output.nickname}.*"
+
+- runFlow: subflows/logout.yaml

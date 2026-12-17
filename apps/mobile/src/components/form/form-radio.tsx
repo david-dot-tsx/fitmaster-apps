@@ -19,9 +19,11 @@ export interface FormRadioProps {
   name: string;
   label: string;
   options: { label: ResourceKey; value: string }[];
+  /** Each option gets `${testID}-${option.value}`. */
+  testID?: string;
 }
 
-export const FormRadio = ({ name, label, options }: FormRadioProps) => {
+export const FormRadio = ({ name, label, options, testID }: FormRadioProps) => {
   const { control } = useFormContext();
   const { t } = useT();
 
@@ -46,6 +48,7 @@ export const FormRadio = ({ name, label, options }: FormRadioProps) => {
                 isInvalid={false}
                 isDisabled={false}
                 key={option.value}
+                testID={testID ? `${testID}-${option.value}` : undefined}
               >
                 <RadioIndicator>
                   <RadioIcon as={CircleIcon} className="fill-amber-400  text-amber-400" />

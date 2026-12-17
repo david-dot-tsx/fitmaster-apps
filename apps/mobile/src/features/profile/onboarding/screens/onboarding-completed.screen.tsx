@@ -25,7 +25,12 @@ export const OnboardingCompletedScreen = () => {
             {t("mobile:screens.onboarding.steps.completed.description")}
           </Text>
         </View>
-        <Button className="mt-4 w-full" size="xl" onPress={() => router.replace("/main")}>
+        <Button
+          testID="onboarding-completed-button"
+          className="mt-4 w-full"
+          size="xl"
+          onPress={() => router.replace("/main")}
+        >
           <ButtonText>{t("mobile:screens.onboarding.steps.completed.button")}</ButtonText>
         </Button>
       </View>

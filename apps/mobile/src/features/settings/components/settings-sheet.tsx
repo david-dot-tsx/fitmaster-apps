@@ -71,6 +71,7 @@ export const SettingsSheet = ({ isOpen, onClose }: SettingsSheetProps) => {
             <LanguagePicker />
 
             <Button
+              testID="settings-logout-button"
               onPress={handleLogout}
               action="negative"
               variant="outline"

@@ -22,10 +22,30 @@ export const StepIntroduction = () => {
   return (
     <StepWrapper title={t("mobile:screens.onboarding.steps.introduction.title")}>
       <VStack className="gap-6">
-        <FormInput name="firstName" label={t("firstName")} placeholder={t("firstName")} />
-        <FormInput name="lastName" label={t("lastName")} placeholder={t("lastName")} />
-        <FormInput name="nickname" label={t("nickname")} placeholder={t("nickname")} />
-        <FormRadio name="gender" label={t("gender")} options={genderOptions} />
+        <FormInput
+          testID="onboarding-first-name-input"
+          name="firstName"
+          label={t("firstName")}
+          placeholder={t("firstName")}
+        />
+        <FormInput
+          testID="onboarding-last-name-input"
+          name="lastName"
+          label={t("lastName")}
+          placeholder={t("lastName")}
+        />
+        <FormInput
+          testID="onboarding-nickname-input"
+          name="nickname"
+          label={t("nickname")}
+          placeholder={t("nickname")}
+        />
+        <FormRadio
+          testID="onboarding-gender"
+          name="gender"
+          label={t("gender")}
+          options={genderOptions}
+        />
       </VStack>
     </StepWrapper>
   );
