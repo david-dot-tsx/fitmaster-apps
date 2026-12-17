@@ -22,6 +22,7 @@ configured). For mobile, use the **Expo hosted QR** link, paste the `exp://` URL
 or scan the image below.
 
 ### Expo QR (scan in Expo Go)
+
 <picture>
   <img alt="Demo app - Expo EAS QR Code" src="https://qr.expo.dev/eas-update?slug=exp&projectId=56928831-fef8-4274-a8f7-d91d2c1c607a&groupId=2640642c-df69-440a-95ea-0ec95fd84bc5&host=u.expo.dev" height="240">
 </picture>
@@ -69,6 +70,7 @@ rate limits, etc.).
 | `packages/i18n`       | Shared translations                         |
 
 ---
+
 ## Repository graph
 
 ```mermaid
@@ -92,17 +94,35 @@ graph TD
     validators --> db
 
 ```
+
 ---
 
 ## CI (GitHub Actions)
 
 Workflows live under [`.github/workflows`](.github/workflows):
 
-| Workflow | What it does |
-| -------- | ------------ |
-| [**CI**](.github/workflows/ci.yml) | On PRs and pushes to `main` (skips Markdown-only paths on push): **lint**, **TypeScript check**, **Vitest** (`pnpm test` — workspace projects under `apps/*` and `packages/*`), then a **full monorepo build** (build uses repo secrets for `DATABASE_URL`, Next/Expo public API vars, cookies, proxy). |
-| [**Database Deploy**](.github/workflows/deploy-db.yml) | On `main` when Prisma **schema or migrations** change (or manual run): **`pnpm turbo run db:deploy`**. |
-| [**Mobile Preview (Expo)**](.github/workflows/mobile-preview.yml) | On `main` when **`apps/mobile`** or **`packages/*`** change (or manual run): build shared packages and publish an **EAS Update** to the preview branch. |
+| Workflow                                                          | What it does                                                                                                                                                                                                                                                                                            |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [**CI**](.github/workflows/ci.yml)                                | On PRs and pushes to `main` (skips Markdown-only paths on push): **lint**, **TypeScript check**, **Vitest** (`pnpm test` — workspace projects under `apps/*` and `packages/*`), then a **full monorepo build** (build uses repo secrets for `DATABASE_URL`, Next/Expo public API vars, cookies, proxy). |
+| [**CI → integration**](.github/workflows/ci.yml)                  | API integration tests: tRPC routers via `createCaller` against a PostgreSQL service container.                                                                                                                                                                                                          |
+| [**CI → e2e-web**](.github/workflows/ci.yml)                      | Playwright (Chromium): Postgres via Docker, migrations + e2e seed, backend and Next.js started by Playwright; HTML report uploaded as an artifact.                                                                                                                                                      |
+| [**Database Deploy**](.github/workflows/deploy-db.yml)            | On `main` when Prisma **schema or migrations** change (or manual run): **`pnpm turbo run db:deploy`**.                                                                                                                                                                                                  |
+| [**Mobile Preview (Expo)**](.github/workflows/mobile-preview.yml) | On `main` when **`apps/mobile`** or **`packages/*`** change (or manual run): build shared packages and publish an **EAS Update** to the preview branch.                                                                                                                                                 |
+
+---
+
+## Testing
+
+| Layer                                       | Where                                                                                | Command                                                                |
+| ------------------------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Unit & component (Vitest + Testing Library) | `packages/validators`, `packages/api/src`, `apps/web`, `apps/mobile`, `apps/backend` | `pnpm test`                                                            |
+| API integration (real PostgreSQL)           | `packages/api/integration`                                                           | `pnpm test:integration` (starts `docker-compose.test.yml`)             |
+| Web E2E (Playwright)                        | `apps/web/tests-e2e`                                                                 | `pnpm --filter web exec playwright test --project=chromium`            |
+| Mobile E2E (Maestro, local only)            | `apps/mobile/.maestro`                                                               | see [`apps/mobile/.maestro/README.md`](apps/mobile/.maestro/README.md) |
+
+Known bugs are kept visible in the suites as expected failures (`it.fails` / `test.fail`) with a
+comment explaining the expected behaviour. Once a bug is fixed, the marker turns red and must be
+removed.
 
 ---
 
