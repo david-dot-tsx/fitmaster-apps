@@ -10,7 +10,14 @@ import {
   userCreateOutputSchema,
 } from "@repo/validators";
 
-import { protectedProcedure, publicProcedure, router, staffProcedure } from "../../server/trpc";
+import {
+  protectedProcedure,
+  publicProcedure,
+  rateLimit,
+  router,
+  staffProcedure,
+} from "../../server/trpc";
+import { RATE_LIMITS } from "../../server/rate-limit";
 import { API_PROCEDURE_ERRORS } from "../../consts/api-procedure-errors";
 
 export const user = router({
@@ -90,6 +97,7 @@ export const user = router({
   create: publicProcedure
     .meta({ openapi: { method: "POST", path: "/user.create", tags: ["Users"] } })
     .input(userCreateInputSchema)
+    .use(rateLimit("user.create", RATE_LIMITS.register, ({ ctx }) => ctx.client.ip))
     .output(userCreateOutputSchema)
     .mutation(async ({ input, ctx }) => {
       const foundUser = await ctx.prisma.user.findUnique({

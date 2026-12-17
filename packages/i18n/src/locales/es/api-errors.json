@@ -1,5 +1,6 @@
 {
   "INVALID_CREDENTIALS": "Credenciales inválidas",
   "PUBLISHED_TRAINING_WITHOUT_DAYS": "El entrenamiento no puede ser publicado sin días",
+  "TOO_MANY_REQUESTS": "Demasiados intentos. Inténtalo de nuevo más tarde.",
   "USER_ALREADY_EXISTS": "El usuario ya existe"
 }

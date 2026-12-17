@@ -31,6 +31,9 @@ export async function POST(request: Request) {
     if (error instanceof Error && error.message === API_PROCEDURE_ERRORS.INVALID_CREDENTIALS) {
       return NextResponse.json({ error: { message: error.message } }, { status: 401 });
     }
+    if (error instanceof Error && error.message === API_PROCEDURE_ERRORS.TOO_MANY_REQUESTS) {
+      return NextResponse.json({ error: { message: error.message } }, { status: 429 });
+    }
 
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }

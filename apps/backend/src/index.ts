@@ -1,6 +1,7 @@
 import Fastify from "fastify";
 
 import { env } from "@/env";
+import { parseTrustProxy } from "@/lib/trust-proxy";
 import zodPlugin from "@/plugins/zod";
 import authPlugin from "@/plugins/auth";
 import swaggerPlugin from "@/plugins/swagger";
@@ -13,6 +14,8 @@ const server = Fastify({
     level: env.NODE_ENV === "production" ? "info" : "debug",
   },
   maxParamLength: 5000,
+  // Real client IP behind a reverse proxy (used by the auth rate limits).
+  trustProxy: parseTrustProxy(env.TRUST_PROXY),
 });
 
 await server.register(zodPlugin);

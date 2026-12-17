@@ -11,6 +11,8 @@ export const env = createEnv({
     // Server configuration
     PORT: z.coerce.number(),
     HOST: z.string(),
+    // Reverse proxy trust, see src/lib/trust-proxy.ts
+    TRUST_PROXY: z.string().optional(),
 
     // Environment
     NODE_ENV: z.enum(["local", "development", "production", "test"]),
